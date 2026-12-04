@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>SVPS Live QR Scanner</title>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    header {
+      background: #A54367;
+      color: white;
+      padding: 25px 15px;
+      text-align: center;
+    }
+
+    header h2 {
+      font-size: 22px;
+      margin: 0;
+    }
+
+    header p {
+      color: #FFCC29;
+    }
+
+    .container {
+      max-width: 550px;
+      margin: 20px auto;
+      padding: 15px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 3px 12px #00000015;
+    }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+    }
+
+    .start {
+      background: #A54367;
+      color: white;
+    }
+
+    .stop {
+      background: #FFCC29;
+      color: #222;
+    }
+
+    #result {
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      background: #f1f1f1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #777;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>SATPUDA VALLEY PUBLIC SCHOOL</h2>
+  <p>शिक्षा और संस्कार</p>
+  <h3>Digital Gate Pass Scanner</h3>
+</header>
+
+<div class="container">
+  <div class="card">
+
+    <h3>Live QR Scanner</h3>
+
+    <div id="reader"></div>
+
+    <button class="start"
+            id="startBtn"
+            onclick="startScanner()">
+      Start QR Scanner
+    </button>
+
+    <button class="stop"
+            id="stopBtn"
+            onclick="stopScanner()"
+            disabled>
+      Stop Scanner
+    </button>
+
+    <div id="result">
+      Ready to scan QR code.
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  SVPS Event Management System<br>
+  A Daga Group Initiative
+</footer>
+
+<script>
+
+  let scanner = null;
+  let processing = false;
+
+  const result = document.getElementById("result");
+  const startBtn = document.getElementById("startBtn");
+  const stopBtn = document.getElementById("stopBtn");
+
+  async function startScanner() {
+
+    startBtn.disabled = true;
+    processing = false;
+
+    result.style.background = "#f1f1f1";
+    result.textContent = "Starting camera...";
+
+    try {
+
+      if (!scanner) {
+        scanner = new Html5Qrcode("reader");
+      }
+
+      await scanner.start(
+        { facingMode: "environment" },
+        {
+          fps: 10,
+          qrbox: function(width, height) {
+            const size = Math.floor(
+              Math.min(width, height) * 0.75
+            );
+
+            return {
+              width: size,
+              height: size
+            };
+          }
+        },
+
+        async function(decodedText) {
+
+          if (processing) return;
+
+          processing = true;
+
+          result.style.background = "#dcfce7";
+
+          result.textContent =
+            "QR SCAN SUCCESSFUL\n\n" +
+            "QR Token:\n" +
+            decodedText;
+
+          await stopScanner();
+        },
+
+        function() {}
+
+      );
+
+      stopBtn.disabled = false;
+
+      if (!processing) {
+        result.textContent =
+          "Camera ready. Scan your QR code.";
+      }
+
+    } catch (error) {
+
+      result.style.background = "#fee2e2";
+
+      result.textContent =
+        "Camera Error: " +
+        (error.message || String(error));
+
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    }
+  }
+
+  async function stopScanner() {
+
+    try {
+
+      if (scanner && scanner.isScanning) {
+        await scanner.stop();
+      }
+
+    } catch (error) {
+
+      result.textContent =
+        "Scanner stop error: " + String(error);
+    }
+
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+  }
+
+</script>
+
+</body>
+</html>
