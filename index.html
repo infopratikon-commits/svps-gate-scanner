@@ -193,6 +193,14 @@
             decodedText;
 
           await stopScanner();
+          
+const webAppUrl =
+  "https://script.google.com/macros/s/AKfycbw0ZFyeExoZ1nWkNaBTiB8sqbZb_BMax7OjmnRZqCqCJYqafPhr8LY8wRIGBWqQORVkvw/exec";
+
+window.location.href =
+  webAppUrl + "?token=" +
+  encodeURIComponent(decodedText);
+
         },
 
         function() {}
